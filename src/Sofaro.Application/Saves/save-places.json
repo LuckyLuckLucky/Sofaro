@@ -1,0 +1,222 @@
+{
+  "comment": [
+    "Where games keep their saves. Data only, a new emulator needs no code.",
+    "folder: relative to the emulator, or with %APPDATA%, %LOCALAPPDATA%, %DOCUMENTS%, %PUBLIC%. A folder that does not exist is skipped.",
+    "homes: where the emulator keeps its data, in the order it looks itself. The first that fits wins, so an old folder is never taken for the real one.",
+    "  file, variable, exists: what must be there. inside: the file can name the folder. With homes, every folder of places is relative to it.",
+    "  data: the settings lie in folder and the saves in this one.",
+    "setting: file, section and key of the emulator that can name another folder. An empty folder of a place counts only when the setting names one.",
+    "  when: the setting counts only with this other key. skip: otherwise the place does not count either. isFile: it names one file, shared by all games.",
+    "  regions: the end of the path can be the region of a game. escapes: the file writes a backslash twice. isList: it can name several folders, and then nobody knows which one counts.",
+    "  root: a word at the start of the path that stands for another folder, or for the data folder.",
+    "otherwise: the setting that counts when the first one is empty. without: only when the folder of this other place does not exist.",
+    "atHome: only these files when the setting names the data folder itself. Settings with passwords lie there too.",
+    "instead: pattern of an earlier place that no longer counts then. needed: without this file there is no backup at all.",
+    "In patterns: * and ? stay inside one folder, ** does not, # is a digit.",
+    "unit: how many parts of a path together are the save of one game. A file such as '<game>.srm' is one part.",
+    "except: these files are never a save, for example settings with a password that lie in the same folder.",
+    "shared: files that hold the saves of several games. only: everything else in the folder is no save.",
+    "Taken over from Lumen 1.5 (SaveBackup.cs) and extended."
+  ],
+  "emulators": [
+    {
+      "name": "RetroArch", "programs": ["retroarch*"],
+      "places": [
+        { "id": "saves", "folder": "saves", "setting": { "file": "retroarch.cfg", "key": "savefile_directory" }, "unit": 9, "except": ["retroarch*.cfg"] },
+        { "id": "states", "folder": "states", "setting": { "file": "retroarch.cfg", "key": "savestate_directory" }, "unit": 9, "except": ["retroarch*.cfg"] }
+      ]
+    },
+    {
+      "name": "Dolphin", "programs": ["dolphin*"],
+      "homes": [
+        { "folder": "User", "file": "portable.txt" },
+        { "folder": "User", "variable": "DOLPHIN_LOCAL" },
+        { "folder": "%DOLPHIN_USER%" },
+        { "folder": "%DOCUMENTS%/Dolphin Emulator", "exists": true },
+        { "folder": "%APPDATA%/Dolphin Emulator" }
+      ],
+      "places": [
+        { "id": "gamecube", "folder": "GC", "unit": 3, "only": ["*/Card A/*.gci", "*/Card B/*.gci", "MemoryCardA.*", "MemoryCardB.*"], "shared": ["MemoryCard*"] },
+        { "id": "gamecube-a", "folder": "", "unit": 2, "only": ["USA/*.gci", "EUR/*.gci", "JPN/*.gci"], "instead": "*/Card A/*.gci",
+          "setting": { "file": "Config/Dolphin.ini", "section": "Core", "key": "GCIFolderAPath", "regions": true, "when": { "key": "SlotA", "is": ["8"], "unset": true } } },
+        { "id": "gamecube-b", "folder": "", "unit": 2, "only": ["USA/*.gci", "EUR/*.gci", "JPN/*.gci"], "instead": "*/Card B/*.gci",
+          "setting": { "file": "Config/Dolphin.ini", "section": "Core", "key": "GCIFolderBPath", "regions": true, "when": { "key": "SlotB", "is": ["8"], "unset": true } } },
+        { "id": "card-a", "folder": "", "unit": 1, "deep": false, "instead": "MemoryCardA.*",
+          "setting": { "file": "Config/Dolphin.ini", "section": "Core", "key": "MemcardAPath", "isFile": true, "regions": true, "when": { "key": "SlotA", "is": ["1"] } } },
+        { "id": "card-b", "folder": "", "unit": 1, "deep": false, "instead": "MemoryCardB.*",
+          "setting": { "file": "Config/Dolphin.ini", "section": "Core", "key": "MemcardBPath", "isFile": true, "regions": true, "when": { "key": "SlotB", "is": ["1"] } } },
+        { "id": "wii", "folder": "Wii/title", "unit": 2, "only": ["0001000?/*/data/**"],
+          "setting": { "file": "Config/Dolphin.ini", "section": "General", "key": "NANDRootPath", "below": "title" } },
+        { "id": "states", "folder": "StateSaves", "unit": 1 },
+        { "id": "gba", "folder": "GBA/Saves", "unit": 1,
+          "setting": { "file": "Config/Dolphin.ini", "section": "GBA", "key": "SavesPath", "when": { "key": "SavesInRomPath", "is": ["False", "0"], "unset": true }, "skip": true } }
+      ]
+    },
+    {
+      "name": "PCSX2", "programs": ["pcsx2*"],
+      "homes": [
+        { "folder": ".", "file": "portable.ini" },
+        { "folder": ".", "file": "portable.txt", "inside": true },
+        { "folder": "%DOCUMENTS%/PCSX2" }
+      ],
+      "places": [
+        { "id": "cards", "folder": "memcards", "unit": 1, "shared": ["**"], "atHome": ["*.ps2", "*.ps2/**"], "setting": { "file": "inis/PCSX2.ini", "section": "Folders", "key": "MemoryCards", "emptyIsHome": true } },
+        { "id": "states", "folder": "sstates", "unit": 1, "atHome": ["*.p2s"], "setting": { "file": "inis/PCSX2.ini", "section": "Folders", "key": "Savestates", "emptyIsHome": true } }
+      ]
+    },
+    {
+      "name": "DuckStation", "programs": ["duckstation*"],
+      "homes": [
+        { "folder": ".", "file": "portable.txt" },
+        { "folder": ".", "file": "settings.ini" },
+        { "folder": "%DOCUMENTS%/DuckStation", "exists": true },
+        { "folder": "%LOCALAPPDATA%/DuckStation" }
+      ],
+      "places": [
+        { "id": "cards", "folder": "memcards", "unit": 1, "shared": ["shared_card*"], "atHome": ["*.mcd"], "setting": { "file": "settings.ini", "section": "MemoryCards", "key": "Directory" } },
+        { "id": "card-1", "folder": "", "unit": 1, "deep": false,
+          "setting": { "file": "settings.ini", "section": "MemoryCards", "key": "Card1Path", "isFile": true, "in": "cards", "when": { "key": "Card1Type", "is": ["Shared"] } } },
+        { "id": "card-2", "folder": "", "unit": 1, "deep": false,
+          "setting": { "file": "settings.ini", "section": "MemoryCards", "key": "Card2Path", "isFile": true, "in": "cards", "when": { "key": "Card2Type", "is": ["Shared"] } } },
+        { "id": "states", "folder": "savestates", "unit": 1, "atHome": ["*.sav"], "setting": { "file": "settings.ini", "section": "Folders", "key": "SaveStates" } }
+      ]
+    },
+    {
+      "name": "PPSSPP", "programs": ["PPSSPP*"],
+      "homes": [{ "folder": "%DOCUMENTS%/PPSSPP", "file": "installed.txt", "inside": true }, { "folder": "memstick" }],
+      "places": [
+        { "id": "saves", "folder": "PSP/SAVEDATA", "unit": 1 },
+        { "id": "states", "folder": "PSP/PPSSPP_STATE", "unit": 1 }
+      ]
+    },
+    {
+      "name": "Cemu", "programs": ["cemu*"],
+      "homes": [{ "folder": "portable", "exists": true }, { "folder": ".", "file": "settings.xml" }, { "folder": "%APPDATA%/Cemu" }],
+      "places": [
+        { "id": "saves", "folder": "mlc01/usr/save", "unit": 2, "only": ["0005*/**"], "setting": { "file": "settings.xml", "key": "mlc_path", "below": "usr/save" } }
+      ]
+    },
+    {
+      "name": "Ryujinx", "programs": ["ryujinx*"],
+      "homes": [{ "folder": "portable", "exists": true }, { "folder": "%APPDATA%/Ryujinx" }],
+      "places": [{ "id": "saves", "folder": "bis/user/save", "unit": 1 }]
+    },
+    {
+      "name": "RPCS3", "programs": ["rpcs3*"],
+      "homes": [{ "folder": "portable", "exists": true }, { "folder": "%RPCS3_CONFIG_DIR%" }, { "folder": "." }],
+      "places": [
+        { "id": "saves", "folder": "dev_hdd0/home", "unit": 3, "only": ["*/savedata/**"], "setting": { "file": "config/vfs.yml", "key": "/dev_hdd0/", "root": "$(EmulatorDir)", "below": "home" } },
+        { "id": "states", "folder": "savestates", "unit": 1 }
+      ]
+    },
+    {
+      "name": "Azahar", "programs": ["azahar*"],
+      "homes": [{ "folder": "user", "exists": true }, { "folder": "%APPDATA%/Azahar" }],
+      "places": [
+        { "id": "saves", "folder": "sdmc/Nintendo 3DS", "unit": 5, "only": ["*/*/title/*/*/data/**", "*/*/extdata/**"],
+          "setting": { "file": "config/qt-config.ini", "section": "Data%20Storage", "key": "sdmc_directory", "below": "Nintendo 3DS", "escapes": true, "when": { "key": "use_custom_storage", "is": ["true"] } } },
+        { "id": "states", "folder": "states", "unit": 1 }
+      ]
+    },
+    {
+      "name": "Citra", "programs": ["citra*"],
+      "homes": [{ "folder": "user", "exists": true }, { "folder": "%APPDATA%/Citra" }],
+      "places": [
+        { "id": "saves", "folder": "sdmc/Nintendo 3DS", "unit": 5, "only": ["*/*/title/*/*/data/**", "*/*/extdata/**"],
+          "setting": { "file": "config/qt-config.ini", "section": "Data%20Storage", "key": "sdmc_directory", "below": "Nintendo 3DS", "escapes": true, "when": { "key": "use_custom_storage", "is": ["true"] } } },
+        { "id": "states", "folder": "states", "unit": 1 }
+      ]
+    },
+    {
+      "name": "Lime3DS", "programs": ["lime3ds*"],
+      "homes": [{ "folder": "user", "exists": true }, { "folder": "%APPDATA%/Lime3DS" }],
+      "places": [
+        { "id": "saves", "folder": "sdmc/Nintendo 3DS", "unit": 5, "only": ["*/*/title/*/*/data/**", "*/*/extdata/**"],
+          "setting": { "file": "config/qt-config.ini", "section": "Data%20Storage", "key": "sdmc_directory", "below": "Nintendo 3DS", "escapes": true, "when": { "key": "use_custom_storage", "is": ["true"] } } },
+        { "id": "states", "folder": "states", "unit": 1 }
+      ]
+    },
+    {
+      "name": "Vita3K", "programs": ["vita3k*"],
+      "homes": [{ "folder": "portable", "exists": true, "data": "portable/fs" }, { "folder": ".", "data": "%APPDATA%/Vita3K/Vita3K" }],
+      "places": [
+        { "id": "saves", "folder": "ux0/user", "unit": 3, "only": ["*/savedata/**"], "setting": { "file": "config.yml", "key": "pref-path", "below": "ux0/user" } }
+      ]
+    },
+    {
+      "name": "Xenia Canary", "programs": ["xenia_canary*", "xenia-canary*"],
+      "homes": [{ "folder": ".", "file": "portable.txt" }, { "folder": "%DOCUMENTS%/Xenia" }],
+      "places": [
+        { "id": "saves", "folder": "content", "unit": 2, "only": ["*/*/00000001/**", "*/00000001/**", "*/*/headers/00000001/**"],
+          "setting": { "file": "xenia-canary.config.toml", "section": "Storage", "key": "content_root", "escapes": true },
+          "otherwise": { "file": "xenia-canary.config.toml", "section": "Storage", "key": "storage_root", "below": "content", "escapes": true } }
+      ]
+    },
+    {
+      "name": "Xenia", "programs": ["xenia*"],
+      "homes": [{ "folder": ".", "file": "portable.txt" }, { "folder": "%DOCUMENTS%/Xenia" }],
+      "places": [
+        { "id": "saves", "folder": "content", "unit": 2, "only": ["*/*/00000001/**", "*/00000001/**", "*/*/headers/00000001/**"],
+          "setting": { "file": "xenia.config.toml", "section": "Storage", "key": "content_root", "escapes": true },
+          "otherwise": { "file": "xenia.config.toml", "section": "Storage", "key": "storage_root", "below": "content", "escapes": true } }
+      ]
+    },
+    {
+      "name": "shadPS4", "programs": ["shadps4*"],
+      "homes": [{ "folder": "user", "exists": true }, { "folder": "%APPDATA%/shadPS4" }],
+      "places": [
+        { "id": "saves", "folder": "home", "unit": 3, "only": ["*/savedata/**"], "setting": { "file": "config.json", "key": "home_dir" } },
+        { "id": "saves-old", "folder": "savedata", "unit": 2, "without": "saves" }
+      ]
+    },
+    {
+      "name": "Flycast", "programs": ["flycast*"],
+      "places": [
+        { "id": "saves", "folder": "data", "unit": 1, "only": ["*vmu_save_*.bin", "*.state", "*_#.state", "*.nvmem*", "*.eeprom*", "dc_nvmem.bin"], "shared": ["vmu_save_*.bin", "dc_nvmem.bin"] },
+        { "id": "cards", "folder": "", "unit": 1, "only": ["*vmu_save_*.bin"], "shared": ["vmu_save_*.bin"], "setting": { "file": "emu.cfg", "section": "config", "key": "Dreamcast.VMUPath" } },
+        { "id": "memory", "folder": "", "unit": 1, "only": ["*.nvmem*", "*.eeprom*", "dc_nvmem.bin"], "shared": ["dc_nvmem.bin"], "setting": { "file": "emu.cfg", "section": "config", "key": "Dreamcast.SavePath" } },
+        { "id": "states", "folder": "", "unit": 1, "only": ["*.state"], "setting": { "file": "emu.cfg", "section": "config", "key": "Dreamcast.SavestatePath", "isList": true } }
+      ]
+    },
+    {
+      "name": "xemu", "programs": ["xemu*"],
+      "homes": [{ "folder": ".", "file": "xemu.toml" }, { "folder": "%APPDATA%/xemu/xemu" }],
+      "places": [
+        { "id": "disk", "folder": "", "deep": false, "unit": 1, "needed": true, "setting": { "file": "xemu.toml", "section": "sys.files", "key": "hdd_path", "isFile": true, "escapes": true } },
+        { "id": "eeprom", "folder": ".", "deep": false, "unit": 1, "only": ["eeprom.bin"], "shared": ["**"], "setting": { "file": "xemu.toml", "section": "sys.files", "key": "eeprom_path", "isFile": true, "escapes": true } }
+      ]
+    },
+    { "name": "mGBA", "programs": ["mgba*"], "places": [] },
+    { "name": "melonDS", "programs": ["melonds*"], "places": [] }
+  ],
+  "beside": {
+    "comment": "What follows the name of the game file, next to it or in a folder of an emulator.",
+    "endings": [
+      ".sav", ".srm", ".rtc", ".state", ".state#", ".state##", ".state.auto", ".state.png", ".state#.png", ".state##.png", ".state.auto.png",
+      ".ss#", ".ml#", ".dsv", ".dst", ".sa1", ".sgm", ".eep", ".fla", ".sra", ".mpk", ".mcr", ".mcd", "_#.mcd", "_#.sav", "_#.state",
+      ".brm", ".bkr", ".bcr", ".smpc", ".nv", ".hi", "_vmu_save_??.bin"
+    ]
+  },
+  "standalone": {
+    "comment": "Recompilations and other games without an emulator. {name}: name of the program or of its folder.",
+    "marker": "portable.txt",
+    "saves": ["saves", "save", "savedata", "*_savedata"],
+    "files": ["*.sav", "*.srm", "*.sra", "*.eep", "*.fla"],
+    "mods": ["mods", "mod_config"],
+    "user": [
+      { "id": "local", "folder": "%LOCALAPPDATA%/{name}/saves" },
+      { "id": "roaming", "folder": "%APPDATA%/{name}/saves" },
+      { "id": "recomplauncher", "folder": "%APPDATA%/com.recomplauncher.app/saves/{name}", "minor": ["state.json"], "always": true }
+    ],
+    "steamEmulators": [
+      { "id": "gse", "folder": "%APPDATA%/GSE Saves/{appid}" },
+      { "id": "goldberg", "folder": "%APPDATA%/Goldberg SteamEmu Saves/{appid}" },
+      { "id": "empress", "folder": "%APPDATA%/EMPRESS/{appid}" },
+      { "id": "empress-public", "folder": "%PUBLIC%/Documents/EMPRESS/{appid}" },
+      { "id": "codex-public", "folder": "%PUBLIC%/Documents/Steam/CODEX/{appid}" },
+      { "id": "codex", "folder": "%APPDATA%/Steam/CODEX/{appid}" },
+      { "id": "rune", "folder": "%PUBLIC%/Documents/Steam/RUNE/{appid}" },
+      { "id": "onlinefix", "folder": "%PUBLIC%/Documents/OnlineFix/{appid}" }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- YouTube's player. Only the core library and its loader, nothing of WPF or WinForms. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="[1.0.4402.50]" GeneratePathProperty="true" ExcludeAssets="all" />
+    <Reference Include="Microsoft.Web.WebView2.Core"><HintPath>$(PkgMicrosoft_Web_WebView2)/lib_manual/netcoreapp3.0/Microsoft.Web.WebView2.Core.dll</HintPath></Reference>
+    <None Include="$(PkgMicrosoft_Web_WebView2)/runtimes/win-x64/native/WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="WebView2Loader.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sofaro.Core/Sofaro.Core.csproj" />
+    <InternalsVisibleTo Include="Sofaro.Tests" />
+    <InternalsVisibleTo Include="ScreenRun" />
+  </ItemGroup>
+</Project>

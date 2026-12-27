@@ -1,0 +1,13 @@
+# What is new in Sofaro. The newest part comes first, and its number is one higher than the one before. Shown once after an update.
+# "== number | date | title", then lines of "name | what the player gets". Numbers 1 to 7 were before the first release: a number that somebody has seen never comes again.
+
+== 8 | 2026-12-27 | Sofaro 1.0
+Your games | Steam, Epic Games, GOG, the Xbox app, your own folders and old consoles, found by themselves and in one place.
+A page for every game | Press down on it: your time, achievements, the story, what an update brings, and more games like it.
+Menu over a game | The game waits while it is open. Screenshot, volume, brightness, and what the buttons do.
+Your saves | After a game whose saves Sofaro knows, it makes a backup and checks it. An older one is two presses away.
+Old consoles | Settings, Library, Emulators: Sofaro says what is missing and sets an emulator up for the sofa. All of it can be taken back.
+Ports | They have a place of their own, and Sofaro says when one has a newer version.
+Covers | With your own key for IGDB or SteamGridDB, a game that has no cover gets one when you look at it.
+Start screens and music | Settings, Display and Sound: choose how Sofaro begins and what is played.
+Something is wrong? | Settings, About, Report writes a text file that you can read first. Sofaro sends nothing by itself.

@@ -1,0 +1,37 @@
+# Draft. For GitHub it has to lie in .github/ISSUE_TEMPLATE/bug_report.yml. It asks only for what helps, and says what must not be in a public report.
+name: Something does not work
+description: Tell what happened. A few words are enough.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: "I started a game with A, the screen stayed black, and I could not come back."
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Which game, console or emulator?
+      description: Only if it has to do with one.
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options: ["Every time", "Sometimes", "Once"]
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The report
+      description: |
+        In Sofaro: Settings, About, Report, "Save to Documents". Drag the file in here.
+        **Please read it first, everybody can see it here.** Your name, keys and addresses are taken out, and the names of your games as long as you do not put them in.
+  - type: checkboxes
+    id: sure
+    attributes:
+      label: Before you send it
+      options:
+        - label: There are no passwords, keys or private names in my text and my pictures.
+          required: true

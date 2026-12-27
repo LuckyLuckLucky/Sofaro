@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Saves/save-places.json" LogicalName="save-places.json" />
+    <InternalsVisibleTo Include="Sofaro.Tests" />
+    <ProjectReference Include="../Sofaro.Core/Sofaro.Core.csproj" />
+  </ItemGroup>
+</Project>

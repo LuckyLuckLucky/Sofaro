@@ -1,0 +1,28 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease' and '$(RuntimeIdentifier)' == 'win-x64'">
+    <PublishReadyToRun Condition="'$(SOFARO_R2R)' != '0'">true</PublishReadyToRun>
+    <TieredCompilation Condition="'$(SOFARO_TIERED)' != '0'">true</TieredCompilation>
+    <TieredCompilation Condition="'$(SOFARO_TIERED)' == '0'">false</TieredCompilation>
+    <TieredCompilationQuickJit>true</TieredCompilationQuickJit>
+  </PropertyGroup>
+  <Target Name="LimitReadyToRun" BeforeTargets="_PrepareForReadyToRunCompilation"
+          Condition="'$(PublishReadyToRun)' == 'true'">
+    <ItemGroup>
+      <PublishReadyToRunExclude Include="%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)"
+          Condition="!$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('Sofaro.')) and ('$(SOFARO_R2R_GODOT)' == '0' or '%(ResolvedFileToPublish.Filename)' != 'GodotSharp') and ('$(SOFARO_R2R_SQLITE)' == '0' or (!$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('Microsoft.Data.Sqlite')) and !$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('SQLitePCLRaw.'))))" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="../Sofaro.Platform.Windows/Sofaro.Platform.Windows.csproj" />
+    <ProjectReference Include="../Sofaro.Application/Sofaro.Application.csproj" />
+    <ProjectReference Include="../Sofaro.Integrations/Sofaro.Integrations.csproj" />
+    <ProjectReference Include="../Sofaro.Storage/Sofaro.Storage.csproj" />
+  </ItemGroup>
+</Project>
