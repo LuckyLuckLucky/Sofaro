@@ -23,7 +23,7 @@ One ZIP. Free and open source. No account, no advertising.</p>
 | **Ports** | Recompiled games have a place of their own, and Sofaro says when a newer version is out |
 | **Games you can almost touch** | Every game in its own case or cartridge, every console as a 3D model, all made for Sofaro |
 | **A page for every game** | Story, trailer, manual, your hours, how long it takes, and your achievements |
-| **A menu over the game** | One shortcut on the controller. The game waits, and you take a screenshot, change the volume, back up your save or quit |
+| **A menu over the game** | One shortcut on the controller for a screenshot, the volume, a backup of your save or to quit. The game waits where that is safe (online games with anti-cheat go on) |
 | **Saves looked after** | After a game whose saves Sofaro knows: a checked backup, an older save two presses away, and a second copy in your cloud folder if you like |
 | **Emulators without the fuss** | Sofaro says what is missing, loads it from its makers and sets up picture, controller and language. All of it can be taken back |
 | **Achievements** | From Steam, from RetroAchievements, and from games without a launcher |
@@ -81,7 +81,7 @@ You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [
 dotnet build Sofaro.sln
 mkdir build
 godot --headless --path src/Sofaro.Shell --import
-godot --headless --path src/Sofaro.Shell --export-release "Windows Desktop" build/Sofaro.exe
+godot --headless --path src/Sofaro.Shell --export-release "Windows Desktop" ../../build/Sofaro.exe
 ```
 
 Sofaro then lies in the folder `build`. Godot has to be on the path, or write its whole path in place of `godot`.
